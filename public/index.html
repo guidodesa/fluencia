@@ -1,0 +1,1023 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Fluência" />
+  <meta name="theme-color" content="#0F0E0C" />
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="apple-touch-icon" href="/icon-192.png" />
+  <link rel="icon" href="/icon-192.png" />
+  <title>Fluência · 10 minutes a day</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,400;9..144,500;9..144,600;9..144,700;9..144,900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0; padding: 0;
+      background: #0F0E0C;
+      color: #E8E3D6;
+      font-family: 'Fraunces', Georgia, serif;
+      font-variation-settings: "opsz" 144, "SOFT" 100;
+      min-height: 100vh;
+      min-height: 100dvh;
+      overscroll-behavior-y: contain;
+      -webkit-user-select: none;
+      user-select: none;
+      -webkit-touch-callout: none;
+    }
+    body {
+      padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+    }
+    button { font-family: inherit; cursor: pointer; -webkit-appearance: none; appearance: none; }
+
+    .mono { font-family: 'JetBrains Mono', monospace; letter-spacing: -0.02em; }
+    .display { font-family: 'Fraunces', Georgia, serif; }
+
+    .grain {
+      position: fixed; inset: 0; pointer-events: none; z-index: 1; opacity: 0.04;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='0.9' numOctaves='3' /%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)' /%3E%3C/svg%3E");
+    }
+
+    .app {
+      position: relative;
+      z-index: 2;
+      max-width: 560px;
+      margin: 0 auto;
+      padding: 20px 22px 40px;
+      min-height: 100vh;
+      min-height: 100dvh;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 28px;
+    }
+    .logo {
+      font-size: 26px;
+      font-weight: 500;
+      font-style: italic;
+      letter-spacing: -0.02em;
+    }
+    .logo .sub {
+      font-family: 'JetBrains Mono', monospace;
+      font-style: normal;
+      font-size: 10px;
+      color: rgba(232, 227, 214, 0.4);
+      margin-left: 8px;
+      letter-spacing: 0;
+    }
+    .streak {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: rgba(232, 227, 214, 0.6);
+    }
+    .streak .dot { color: #FF592F; margin-right: 4px; }
+
+    .h1 {
+      font-size: 28px;
+      line-height: 1.2;
+      font-weight: 500;
+      margin: 0 0 12px;
+      max-width: 26ch;
+    }
+    .h-display {
+      font-size: 32px;
+      line-height: 1.15;
+      font-weight: 500;
+      letter-spacing: -0.01em;
+      margin: 0 0 24px;
+    }
+    .lead {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13px;
+      line-height: 1.5;
+      color: rgba(232, 227, 214, 0.55);
+      margin: 0 0 32px;
+    }
+    .label {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: #FF592F;
+      margin-bottom: 12px;
+      letter-spacing: 0.04em;
+    }
+
+    /* Scenario cards */
+    .scenarios { display: flex; flex-direction: column; gap: 10px; margin-bottom: 28px; }
+    .scenario {
+      text-align: left;
+      padding: 16px 18px;
+      background: linear-gradient(180deg, rgba(232,227,214,0.03), rgba(232,227,214,0.01));
+      border: 1px solid rgba(232,227,214,0.08);
+      border-radius: 4px;
+      color: inherit;
+      transition: all 0.2s;
+      width: 100%;
+    }
+    .scenario:active { transform: scale(0.99); }
+    .scenario.selected {
+      border-color: #FF592F;
+      background: linear-gradient(180deg, rgba(255,89,47,0.08), rgba(255,89,47,0.02));
+    }
+    .scenario-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 6px;
+    }
+    .scenario-title {
+      font-size: 18px;
+      font-weight: 500;
+      color: #E8E3D6;
+    }
+    .scenario-num {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      color: rgba(232,227,214,0.3);
+    }
+    .scenario-setup {
+      font-size: 13px;
+      line-height: 1.5;
+      color: rgba(232,227,214,0.6);
+    }
+
+    /* Buttons */
+    .btn-primary {
+      background: #FF592F;
+      color: #0F0E0C;
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      font-size: 12px;
+      padding: 16px 24px;
+      border: none;
+      border-radius: 2px;
+      width: 100%;
+      transition: all 0.15s;
+    }
+    .btn-primary:active { background: #FF7A55; transform: scale(0.98); }
+    .btn-primary:disabled { opacity: 0.3; }
+
+    .btn-ghost {
+      background: transparent;
+      color: #E8E3D6;
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      font-size: 11px;
+      padding: 14px 20px;
+      border: 1px solid rgba(232,227,214,0.2);
+      border-radius: 2px;
+    }
+    .btn-ghost:active { border-color: #E8E3D6; }
+
+    /* Conversation */
+    .timer {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 14px;
+    }
+    .timer .name { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #FF592F; letter-spacing: 0.04em; }
+    .timer .clock { font-family: 'JetBrains Mono', monospace; font-size: 13px; color: rgba(232,227,214,0.5); }
+    .timer .clock.warn { color: #FF592F; }
+
+    .transcript {
+      display: flex; flex-direction: column; gap: 10px;
+      margin-bottom: 20px;
+      max-height: 50vh;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      padding-right: 4px;
+    }
+    .bubble {
+      padding: 14px 16px;
+      border-radius: 2px;
+      animation: fadeIn 0.4s ease-out;
+    }
+    .bubble.ai { background: rgba(232,227,214,0.05); border-left: 2px solid #FF592F; }
+    .bubble.user { background: rgba(255,89,47,0.06); border-left: 2px solid rgba(232,227,214,0.3); }
+    .bubble-label { font-family: 'JetBrains Mono', monospace; font-size: 10px; color: rgba(232,227,214,0.4); margin-bottom: 4px; letter-spacing: 0.04em; }
+    .bubble-label.live { color: #FF592F; }
+    .bubble-text { font-size: 15px; line-height: 1.55; color: #E8E3D6; }
+    .interim { color: rgba(232,227,214,0.4); }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .thinking { display: inline-block; }
+    .thinking span {
+      display: inline-block;
+      animation: bounce 1.4s infinite;
+    }
+    .thinking span:nth-child(2) { animation-delay: 0.2s; }
+    .thinking span:nth-child(3) { animation-delay: 0.4s; }
+    @keyframes bounce {
+      0%, 80%, 100% { opacity: 0.3; }
+      40% { opacity: 1; }
+    }
+
+    /* Mic */
+    .mic-row {
+      display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
+      margin-top: 8px;
+    }
+    .mic {
+      width: 64px; height: 64px;
+      border-radius: 50%;
+      background: transparent;
+      border: 2px solid #E8E3D6;
+      display: flex; align-items: center; justify-content: center;
+      transition: all 0.2s;
+      flex-shrink: 0;
+      touch-action: manipulation;
+    }
+    .mic.small { width: 48px; height: 48px; }
+    .mic:active { transform: scale(0.94); }
+    .mic.listening {
+      background: #FF592F;
+      border-color: #FF592F;
+      animation: glow 1.5s infinite;
+    }
+    .mic.listening svg { stroke: #0F0E0C; }
+    @keyframes glow {
+      0% { box-shadow: 0 0 0 0 rgba(255,89,47,0.6); }
+      70% { box-shadow: 0 0 0 18px rgba(255,89,47,0); }
+      100% { box-shadow: 0 0 0 0 rgba(255,89,47,0); }
+    }
+
+    .live-input {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13px;
+      padding: 14px 16px;
+      background: rgba(232,227,214,0.04);
+      border-left: 2px solid #FF592F;
+      margin-top: 14px;
+      line-height: 1.5;
+      min-height: 48px;
+      width: 100%;
+      word-break: break-word;
+    }
+
+    .actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
+    .actions .btn-primary { width: auto; flex: 1; min-width: 140px; }
+
+    /* Repair */
+    .repair-counter {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: rgba(232,227,214,0.4);
+      margin-bottom: 20px;
+    }
+    .said {
+      font-size: 18px;
+      line-height: 1.4;
+      color: rgba(232,227,214,0.5);
+      text-decoration: line-through;
+      text-decoration-color: rgba(255,89,47,0.6);
+      margin: 0 0 24px;
+    }
+    .said-label {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      color: rgba(232,227,214,0.4);
+      margin-bottom: 6px;
+      letter-spacing: 0.04em;
+    }
+    .corrected {
+      font-size: 26px;
+      line-height: 1.25;
+      color: #E8E3D6;
+      margin: 0 0 12px;
+      font-weight: 500;
+    }
+    .why {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      line-height: 1.55;
+      color: rgba(232,227,214,0.55);
+      margin: 0 0 24px;
+    }
+
+    /* Done */
+    .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 20px 0 28px; }
+    .stat { padding: 14px 16px; background: rgba(232,227,214,0.03); border-radius: 2px; }
+    .stat-label { font-family: 'JetBrains Mono', monospace; font-size: 10px; color: rgba(232,227,214,0.4); margin-bottom: 4px; letter-spacing: 0.04em; }
+    .stat-val { font-size: 24px; font-weight: 500; color: #E8E3D6; }
+
+    .quote {
+      padding: 16px 18px;
+      background: rgba(232,227,214,0.04);
+      border-left: 2px solid #FF592F;
+      margin: 0 0 24px;
+    }
+    .quote p { font-size: 17px; font-style: italic; line-height: 1.45; margin: 0; color: #E8E3D6; }
+
+    /* History */
+    details { margin-top: 32px; }
+    summary {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: rgba(232,227,214,0.4);
+      cursor: pointer;
+      list-style: none;
+      padding: 8px 0;
+    }
+    summary::-webkit-details-marker { display: none; }
+    .history-item {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      display: flex; justify-content: space-between;
+      padding: 10px 0;
+      border-bottom: 1px solid rgba(232,227,214,0.06);
+      color: rgba(232,227,214,0.5);
+      gap: 12px;
+    }
+    .history-item span:first-child { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+    /* Toast / banner */
+    .banner {
+      padding: 12px 14px;
+      background: rgba(255,89,47,0.08);
+      border: 1px solid rgba(255,89,47,0.5);
+      color: #FF592F;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      line-height: 1.5;
+      margin-bottom: 20px;
+      border-radius: 2px;
+    }
+
+    /* iOS install prompt */
+    .install-hint {
+      padding: 14px 16px;
+      background: rgba(232,227,214,0.04);
+      border-radius: 2px;
+      margin-top: 24px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      line-height: 1.6;
+      color: rgba(232,227,214,0.55);
+    }
+    .install-hint b { color: #E8E3D6; font-weight: 500; }
+
+    .hidden { display: none !important; }
+
+    /* Push-to-talk hint */
+    .ptt-hint {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      color: rgba(232,227,214,0.4);
+      margin-top: 10px;
+      letter-spacing: 0.02em;
+    }
+  </style>
+</head>
+<body>
+  <div class="grain"></div>
+  <div class="app" id="app"></div>
+
+  <script>
+  // ============================================================
+  // Fluência — 10-minute speaking practice for advanced learners
+  // ============================================================
+
+  const SCENARIOS = [
+    {
+      id: "exec-pushback",
+      title: "Executive pushback",
+      setup: "Present Q3 commercial intelligence findings to a skeptical CFO who interrupts and challenges your assumptions.",
+      aiRole: "a sharp, skeptical CFO at a Brazilian healthcare company. You interrupt, you ask 'so what?', you push back on assumptions. You speak in concise, direct English. You're not rude, but you don't have time for fluff.",
+      opener: "Alright, you've got fifteen minutes. I've read the deck. Walk me through the headline finding — but skip the methodology, I want the implication for next quarter."
+    },
+    {
+      id: "salary-negotiation",
+      title: "Salary negotiation",
+      setup: "Negotiate compensation for a senior commercial role. The hiring manager has made an offer below your target.",
+      aiRole: "a hiring manager at a global payments company. Friendly but firm. You have a budget. You'll negotiate but you need justification. You ask sharp questions about expectations.",
+      opener: "So, I've shared the offer with you. Before we go further — how are you feeling about the package overall? I want to understand where you stand."
+    },
+    {
+      id: "deflect-disagreement",
+      title: "Disagreeing with your boss",
+      setup: "Your boss has proposed a strategy you think is wrong. Push back, professionally, without burning the relationship.",
+      aiRole: "a senior director who proposed a pricing strategy you believe is flawed. You're confident, busy, and you don't love being challenged — but you respect well-reasoned pushback. You probe to test if the disagreement is substantive.",
+      opener: "I've decided we're going aggressive on price next quarter — drop the premium tier, win share. I want you to lead the rollout. Any concerns? Be quick."
+    },
+    {
+      id: "client-bad-news",
+      title: "Bad news to a client",
+      setup: "Tell an important B2B client you can't deliver what was promised on the timeline they expected.",
+      aiRole: "a frustrated commercial director at a major operadora client. You're disappointed, you ask hard questions, you want accountability. But you're a professional — you can be brought back.",
+      opener: "Thanks for jumping on. Look, I'll be honest, I wasn't expecting this call. What's going on?"
+    },
+    {
+      id: "casual-networking",
+      title: "Networking at a conference",
+      setup: "You meet someone interesting at an industry event. Make a memorable impression and open the door to staying in touch.",
+      aiRole: "a senior executive at a fintech you'd love to work with someday. Warm, curious, but a little distracted. You give the other person a few minutes to make it interesting.",
+      opener: "Oh hey — sorry, I just grabbed a coffee. I don't think we've met properly. So, what do you do?"
+    }
+  ];
+
+  // ----------------------------------------------------------------
+  // State
+  // ----------------------------------------------------------------
+  const state = {
+    phase: "home",            // home | warmup | scenario | repair | summary | done
+    scenario: SCENARIOS[0],
+    conversation: [],         // {role, text}[]
+    aiThinking: false,
+    streak: 0,
+    history: [],
+    repairs: [],
+    currentRepair: 0,
+    scenarioTimeLeft: 360,
+    warmupPrompt: "",
+    summaryFinal: "",
+    error: null,
+    listening: false,
+    transcript: "",
+    interim: ""
+  };
+
+  // ----------------------------------------------------------------
+  // Storage (localStorage — persists on iPhone home-screen apps)
+  // ----------------------------------------------------------------
+  const STORAGE_KEY = "fluencia:v1";
+  function loadStreak() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return { streak: 0, lastDate: null, history: [] };
+      return JSON.parse(raw);
+    } catch { return { streak: 0, lastDate: null, history: [] }; }
+  }
+  function saveSession(result) {
+    const data = loadStreak();
+    const today = new Date().toDateString();
+    let newStreak = data.streak;
+    if (data.lastDate !== today) {
+      if (data.lastDate) {
+        const last = new Date(data.lastDate);
+        const diff = Math.floor((new Date(today).getTime() - last.getTime()) / (1000 * 60 * 60 * 24));
+        newStreak = diff === 1 ? data.streak + 1 : 1;
+      } else newStreak = 1;
+    }
+    const updated = {
+      streak: newStreak,
+      lastDate: today,
+      history: [result, ...data.history].slice(0, 30)
+    };
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
+    return updated;
+  }
+
+  // ----------------------------------------------------------------
+  // Speech recognition (Web Speech API — Safari supports this)
+  // ----------------------------------------------------------------
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  let recognition = null;
+  let speechSupported = !!SR;
+
+  function initRecognition() {
+    if (!SR) return;
+    recognition = new SR();
+    recognition.continuous = true;
+    recognition.interimResults = true;
+    recognition.lang = "en-US";
+    recognition.onresult = (event) => {
+      let finalText = "";
+      let interimText = "";
+      for (let i = event.resultIndex; i < event.results.length; i++) {
+        const t = event.results[i][0].transcript;
+        if (event.results[i].isFinal) finalText += t + " ";
+        else interimText += t;
+      }
+      if (finalText) state.transcript = (state.transcript + " " + finalText).trim();
+      state.interim = interimText;
+      render();
+    };
+    recognition.onend = () => {
+      state.listening = false;
+      render();
+    };
+    recognition.onerror = (e) => {
+      state.listening = false;
+      // ignore "no-speech" — common on iOS
+      if (e.error && e.error !== "no-speech" && e.error !== "aborted") {
+        state.error = "Mic error: " + e.error + ". Tap mic to try again.";
+      }
+      render();
+    };
+  }
+  initRecognition();
+
+  function startListening() {
+    if (!recognition) { state.error = "Speech recognition not supported on this browser. Use Safari on iPhone or Chrome on desktop."; render(); return; }
+    state.transcript = "";
+    state.interim = "";
+    state.error = null;
+    try {
+      recognition.start();
+      state.listening = true;
+    } catch {
+      // already started
+    }
+    render();
+  }
+  function stopListening() {
+    if (!recognition) return;
+    try { recognition.stop(); } catch {}
+    state.listening = false;
+    render();
+  }
+
+  // ----------------------------------------------------------------
+  // Speech synthesis — must be triggered by user gesture on iOS first
+  // ----------------------------------------------------------------
+  let voicesReady = false;
+  function ensureVoices() {
+    if (!("speechSynthesis" in window)) return;
+    const v = window.speechSynthesis.getVoices();
+    if (v.length) voicesReady = true;
+    else window.speechSynthesis.onvoiceschanged = () => { voicesReady = true; };
+  }
+  ensureVoices();
+
+  function speak(text, onEnd) {
+    if (!("speechSynthesis" in window)) { onEnd && onEnd(); return; }
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = "en-US";
+    u.rate = 1.0;
+    u.pitch = 1.0;
+    const voices = window.speechSynthesis.getVoices();
+    const preferred =
+      voices.find(v => /Samantha|Karen|Daniel|Google US English|Aria|Jenny/i.test(v.name) && /en/i.test(v.lang)) ||
+      voices.find(v => v.lang === "en-US") ||
+      voices.find(v => v.lang && v.lang.startsWith("en"));
+    if (preferred) u.voice = preferred;
+    u.onend = () => onEnd && onEnd();
+    window.speechSynthesis.speak(u);
+  }
+
+  // ----------------------------------------------------------------
+  // API call to backend (which calls Anthropic)
+  // ----------------------------------------------------------------
+  async function askClaude(messages, systemPrompt) {
+    const r = await fetch("/api/chat", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ messages, system: systemPrompt })
+    });
+    if (!r.ok) {
+      const text = await r.text();
+      throw new Error("API error: " + r.status + " " + text);
+    }
+    const data = await r.json();
+    return data.text || "";
+  }
+
+  // ----------------------------------------------------------------
+  // Phase logic
+  // ----------------------------------------------------------------
+  let scenarioTimer = null;
+  function startScenarioTimer() {
+    clearInterval(scenarioTimer);
+    state.scenarioTimeLeft = 360;
+    scenarioTimer = setInterval(() => {
+      state.scenarioTimeLeft -= 1;
+      if (state.scenarioTimeLeft <= 0) {
+        clearInterval(scenarioTimer);
+        endScenario();
+      }
+      render();
+    }, 1000);
+  }
+
+  async function startSession() {
+    state.error = null;
+    state.phase = "warmup";
+    state.conversation = [];
+    state.repairs = [];
+    state.scenarioTimeLeft = 360;
+    state.warmupPrompt = "Loading…";
+    render();
+    try {
+      const prompt = await askClaude(
+        [{ role: "user", content: "Generate ONE short, unexpected English question to wake up an advanced Brazilian English speaker. It should be conversational, slightly playful, and require a real opinion — not yes/no. About 8-15 words. Examples of style: 'If you could ban one word from corporate English, which one and why?', 'What's a small thing today that quietly went well?'. Do NOT repeat those examples. Output only the question, no quotes or preamble." }],
+        "You generate quick conversational warmup prompts for English speaking practice. Output only the question itself."
+      );
+      state.warmupPrompt = prompt.replace(/^["']|["']$/g, "");
+      render();
+      // Speaking auto-triggered after user tap of "begin" — already a gesture
+      speak(state.warmupPrompt);
+    } catch (e) {
+      state.error = "Could not reach the AI. Check connection and try again.";
+      state.phase = "home";
+      render();
+    }
+  }
+
+  function finishWarmup() {
+    if (state.listening) stopListening();
+    const said = state.transcript || "(no response)";
+    state.conversation = [
+      { role: "ai", text: state.warmupPrompt },
+      { role: "user", text: said }
+    ];
+    state.transcript = "";
+    state.interim = "";
+    state.phase = "scenario";
+    render();
+    setTimeout(() => {
+      state.conversation.push({ role: "ai", text: state.scenario.opener });
+      render();
+      speak(state.scenario.opener);
+      startScenarioTimer();
+    }, 500);
+  }
+
+  async function submitTurn() {
+    const userText = state.transcript.trim();
+    if (!userText) return;
+    if (state.listening) stopListening();
+    state.conversation.push({ role: "user", text: userText });
+    state.transcript = "";
+    state.interim = "";
+    state.aiThinking = true;
+    render();
+
+    try {
+      const messages = state.conversation
+        .slice(2) // skip warmup pair
+        .map(t => ({ role: t.role === "ai" ? "assistant" : "user", content: t.text }));
+      const sys = `You are roleplaying as ${state.scenario.aiRole}
+
+SCENARIO: ${state.scenario.setup}
+
+RULES:
+- Stay fully in character. Never break the fourth wall.
+- Keep replies to 1-3 sentences. Real conversation, not a monologue.
+- React to what the user actually said. Push back, ask follow-ups, get specific.
+- Use natural professional English — contractions, sentence fragments, real cadence.
+- If the user is vague, push them for specifics.
+- Do NOT correct their English. You're not a teacher right now, you're the character.
+- After about 4-5 exchanges, start steering toward a natural close.`;
+      const reply = await askClaude(messages, sys);
+      state.conversation.push({ role: "ai", text: reply });
+      state.aiThinking = false;
+      render();
+      speak(reply);
+    } catch (e) {
+      state.aiThinking = false;
+      state.error = "Connection hiccup. Tap the mic to keep going.";
+      render();
+    }
+  }
+
+  async function endScenario() {
+    if (state.listening) stopListening();
+    clearInterval(scenarioTimer);
+    state.phase = "repair";
+    state.aiThinking = true;
+    state.repairs = [];
+    state.currentRepair = 0;
+    render();
+
+    try {
+      const userTurns = state.conversation
+        .filter(t => t.role === "user")
+        .map(t => t.text)
+        .join("\n---\n");
+      if (!userTurns.trim()) {
+        state.aiThinking = false;
+        render();
+        return;
+      }
+      const analysis = await askClaude(
+        [{ role: "user", content: `Here are the things a Brazilian advanced English speaker said during a roleplay (${state.scenario.title}):
+
+${userTurns}
+
+Identify the 2-3 MOST useful corrections — focus on things that mark someone as non-native: wrong collocations, Portuguese-influenced word choices (false cognates, awkward prepositions), register mismatches (too formal/informal), or unnatural phrasing. Skip minor grammar slips that don't matter.
+
+For each, return JSON in this exact format (no markdown, no preamble, just the JSON array):
+[
+  {
+    "original": "the exact phrase they said",
+    "corrected": "how a native speaker would say it",
+    "why": "one short sentence explaining the issue (max 20 words)"
+  }
+]
+
+If their English was genuinely native-level with nothing meaningful to fix, return an empty array: []` }],
+        "You are a careful English coach for advanced Brazilian speakers. Output only valid JSON, no markdown fences or extra text."
+      );
+      const cleaned = analysis.replace(/```json|```/g, "").trim();
+      let parsed;
+      try { parsed = JSON.parse(cleaned); }
+      catch { parsed = []; }
+      state.repairs = Array.isArray(parsed) ? parsed : [];
+    } catch (e) {
+      state.repairs = [];
+    } finally {
+      state.aiThinking = false;
+      render();
+    }
+  }
+
+  function nextRepair() {
+    if (state.listening) stopListening();
+    state.transcript = "";
+    state.interim = "";
+    if (state.currentRepair < state.repairs.length - 1) {
+      state.currentRepair += 1;
+    } else {
+      state.phase = "summary";
+    }
+    render();
+  }
+
+  function speakCurrentRepair() {
+    const r = state.repairs[state.currentRepair];
+    if (r) speak(r.corrected);
+  }
+
+  async function finishSummary() {
+    if (state.listening) stopListening();
+    state.summaryFinal = state.transcript.trim();
+    const result = {
+      date: new Date().toISOString(),
+      scenarioTitle: state.scenario.title,
+      turns: state.conversation.filter(t => t.role === "user").length,
+      repairs: state.repairs
+    };
+    const updated = saveSession(result);
+    state.streak = updated.streak;
+    state.history = updated.history;
+    state.phase = "done";
+    state.transcript = "";
+    state.interim = "";
+    render();
+  }
+
+  function resetHome() {
+    if (state.listening) stopListening();
+    if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+    clearInterval(scenarioTimer);
+    state.phase = "home";
+    state.conversation = [];
+    state.repairs = [];
+    state.currentRepair = 0;
+    state.scenarioTimeLeft = 360;
+    state.warmupPrompt = "";
+    state.summaryFinal = "";
+    state.error = null;
+    state.transcript = "";
+    state.interim = "";
+    render();
+  }
+
+  // ----------------------------------------------------------------
+  // Render — vanilla JS, single dispatcher
+  // ----------------------------------------------------------------
+  function fmt(s) { return Math.floor(s / 60) + ":" + String(Math.max(0, s % 60)).padStart(2, "0"); }
+  function esc(s) { return String(s || "").replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m])); }
+
+  function isStandalone() {
+    return window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone;
+  }
+
+  function render() {
+    const root = document.getElementById("app");
+    let html = "";
+
+    // Header
+    html += `
+      <header>
+        <div class="logo">fluência <span class="sub">/ 10 min / 1 conversation</span></div>
+        <div class="streak"><span class="dot">●</span>${state.streak}-day streak</div>
+      </header>
+    `;
+
+    if (state.error) {
+      html += `<div class="banner">${esc(state.error)}</div>`;
+    }
+
+    if (state.phase === "home") {
+      const data = loadStreak();
+      state.streak = data.streak;
+      state.history = data.history;
+
+      html += `<h2 class="h1">Pick a scenario. Speak for ten minutes. Get sharper.</h2>`;
+      html += `<p class="lead">No drills, no streaks-for-streaks. One realistic conversation with an AI that stays in character — then targeted feedback on the things native speakers notice.</p>`;
+
+      if (!speechSupported) {
+        html += `<div class="banner">This browser doesn't support speech recognition. On iPhone, open in Safari (not Chrome).</div>`;
+      }
+
+      html += `<div class="scenarios">`;
+      SCENARIOS.forEach((s, i) => {
+        const sel = state.scenario.id === s.id ? " selected" : "";
+        html += `
+          <button class="scenario${sel}" data-pick="${s.id}">
+            <div class="scenario-head">
+              <div class="scenario-title">${esc(s.title)}</div>
+              <div class="scenario-num">0${i + 1}</div>
+            </div>
+            <div class="scenario-setup">${esc(s.setup)}</div>
+          </button>
+        `;
+      });
+      html += `</div>`;
+
+      html += `<button class="btn-primary" id="begin">Begin → "${esc(state.scenario.title)}"</button>`;
+
+      if (state.history && state.history.length > 0) {
+        html += `<details><summary>▸ Recent sessions (${state.history.length})</summary><div>`;
+        state.history.slice(0, 7).forEach(h => {
+          html += `<div class="history-item">
+            <span>${new Date(h.date).toLocaleDateString()} — ${esc(h.scenarioTitle)}</span>
+            <span>${h.turns}t · ${h.repairs.length}r</span>
+          </div>`;
+        });
+        html += `</div></details>`;
+      }
+
+      if (!isStandalone()) {
+        html += `
+          <div class="install-hint">
+            <b>Install on iPhone:</b><br>
+            Tap Safari's <b>Share</b> button → <b>Add to Home Screen</b>. The app runs full-screen, no browser bars.
+          </div>
+        `;
+      }
+    }
+
+    else if (state.phase === "warmup") {
+      html += `<div class="label">◇ WARMUP · respond instantly, no thinking</div>`;
+      html += `<h2 class="h-display">"${esc(state.warmupPrompt)}"</h2>`;
+      html += `<div class="mic-row">${micButton(false)}</div>`;
+      html += `<div class="ptt-hint">Tap mic to start. Tap again to stop.</div>`;
+      if (state.transcript || state.interim) {
+        html += `<div class="live-input"><span>${esc(state.transcript)}</span><span class="interim"> ${esc(state.interim)}</span></div>`;
+      }
+      html += `<div class="actions"><button class="btn-primary" id="finish-warmup" ${!state.transcript ? "disabled" : ""}>Done → into the scenario</button></div>`;
+    }
+
+    else if (state.phase === "scenario") {
+      const warn = state.scenarioTimeLeft < 60 ? " warn" : "";
+      html += `<div class="timer"><div class="name">◆ ${esc(state.scenario.title.toUpperCase())}</div><div class="clock${warn}">${fmt(state.scenarioTimeLeft)}</div></div>`;
+      html += `<div class="transcript" id="transcript">`;
+      state.conversation.slice(2).forEach(t => {
+        const cls = t.role === "ai" ? "ai" : "user";
+        const lbl = t.role === "ai" ? "THEM" : "YOU";
+        html += `<div class="bubble ${cls}"><div class="bubble-label">${lbl}</div><div class="bubble-text">${esc(t.text)}</div></div>`;
+      });
+      if (state.aiThinking) {
+        html += `<div class="bubble ai"><div class="bubble-label">THEM <span class="thinking"><span>·</span><span>·</span><span>·</span></span></div></div>`;
+      }
+      if (state.listening && (state.transcript || state.interim)) {
+        html += `<div class="bubble user"><div class="bubble-label live">YOU · listening</div><div class="bubble-text">${esc(state.transcript)}<span class="interim"> ${esc(state.interim)}</span></div></div>`;
+      }
+      html += `</div>`;
+      html += `<div class="mic-row">${micButton(state.aiThinking)}<button class="btn-primary" id="send" ${(!state.transcript || state.aiThinking) ? "disabled" : ""} style="flex:1;">Send →</button></div>`;
+      html += `<div class="actions"><button class="btn-ghost" id="end-early">End early</button></div>`;
+    }
+
+    else if (state.phase === "repair") {
+      html += `<div class="label">◈ REPAIR · say the correction out loud</div>`;
+      if (state.aiThinking) {
+        html += `<p class="lead">Reviewing what you said<span class="thinking"><span>·</span><span>·</span><span>·</span></span></p>`;
+      } else if (state.repairs.length === 0) {
+        html += `<h2 class="h-display">Honestly, nothing to fix. That was sharp.</h2>`;
+        html += `<button class="btn-primary" id="skip-repair">Continue →</button>`;
+      } else {
+        const r = state.repairs[state.currentRepair];
+        html += `<div class="repair-counter">${state.currentRepair + 1} / ${state.repairs.length}</div>`;
+        html += `<div class="said-label">YOU SAID</div>`;
+        html += `<p class="said">"${esc(r.original)}"</p>`;
+        html += `<div class="label">NATIVE SPEAKER</div>`;
+        html += `<p class="corrected">"${esc(r.corrected)}"</p>`;
+        html += `<p class="why">→ ${esc(r.why)}</p>`;
+        html += `<div class="mic-row">
+                  <button class="btn-ghost" id="hear-it">► Hear it</button>
+                  ${micButton(false, true)}
+                  <button class="btn-primary" id="next-repair" style="flex:1;min-width:120px;">${state.currentRepair < state.repairs.length - 1 ? "Next →" : "Finish →"}</button>
+                </div>`;
+        if (state.transcript) {
+          html += `<p class="why" style="margin-top:14px;">you: "${esc(state.transcript)}"</p>`;
+        }
+      }
+    }
+
+    else if (state.phase === "summary") {
+      html += `<div class="label">◉ MIC DROP · one sentence summary</div>`;
+      html += `<h2 class="h-display">In one sentence — what was that conversation really about?</h2>`;
+      html += `<div class="mic-row">${micButton(false)}</div>`;
+      if (state.transcript || state.interim) {
+        html += `<div class="live-input"><span>${esc(state.transcript)}</span><span class="interim"> ${esc(state.interim)}</span></div>`;
+      }
+      html += `<div class="actions"><button class="btn-primary" id="finish-summary" ${!state.transcript ? "disabled" : ""}>Lock it in →</button></div>`;
+    }
+
+    else if (state.phase === "done") {
+      html += `<div class="label">✓ COMPLETE</div>`;
+      const dayWord = state.streak === 1 ? "day" : "days";
+      html += `<h2 class="h-display">${state.streak} ${dayWord} <span style="font-style:italic;color:rgba(232,227,214,0.5);">in a row.</span></h2>`;
+      if (state.summaryFinal) {
+        html += `<div class="quote"><div class="said-label">YOUR TAKE</div><p>"${esc(state.summaryFinal)}"</p></div>`;
+      }
+      const userTurns = state.conversation.filter(t => t.role === "user").length;
+      html += `<div class="stats">
+                 <div class="stat"><div class="stat-label">TURNS</div><div class="stat-val">${userTurns}</div></div>
+                 <div class="stat"><div class="stat-label">REPAIRS</div><div class="stat-val">${state.repairs.length}</div></div>
+               </div>`;
+      html += `<button class="btn-primary" id="reset">Done for today</button>`;
+    }
+
+    root.innerHTML = html;
+    bindEvents();
+
+    // Auto-scroll transcript
+    const t = document.getElementById("transcript");
+    if (t) t.scrollTop = t.scrollHeight;
+  }
+
+  function micButton(disabled, small) {
+    const cls = "mic" + (state.listening ? " listening" : "") + (small ? " small" : "");
+    const dis = disabled ? "disabled" : "";
+    const sz = small ? 18 : 24;
+    return `
+      <button class="${cls}" id="mic" ${dis} aria-label="${state.listening ? "Stop" : "Start"} recording">
+        <svg width="${sz}" height="${sz}" viewBox="0 0 24 24" fill="none" stroke="#E8E3D6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"></path>
+          <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
+          <line x1="12" y1="19" x2="12" y2="23"></line>
+          <line x1="8" y1="23" x2="16" y2="23"></line>
+        </svg>
+      </button>
+    `;
+  }
+
+  function bindEvents() {
+    document.querySelectorAll("[data-pick]").forEach(b => {
+      b.onclick = () => {
+        const id = b.getAttribute("data-pick");
+        state.scenario = SCENARIOS.find(s => s.id === id);
+        render();
+      };
+    });
+    const begin = document.getElementById("begin");
+    if (begin) begin.onclick = startSession;
+
+    const mic = document.getElementById("mic");
+    if (mic) mic.onclick = () => state.listening ? stopListening() : startListening();
+
+    const fw = document.getElementById("finish-warmup");
+    if (fw) fw.onclick = finishWarmup;
+
+    const send = document.getElementById("send");
+    if (send) send.onclick = submitTurn;
+
+    const endEarly = document.getElementById("end-early");
+    if (endEarly) endEarly.onclick = endScenario;
+
+    const hearIt = document.getElementById("hear-it");
+    if (hearIt) hearIt.onclick = speakCurrentRepair;
+
+    const nextRep = document.getElementById("next-repair");
+    if (nextRep) nextRep.onclick = nextRepair;
+
+    const skipRep = document.getElementById("skip-repair");
+    if (skipRep) skipRep.onclick = () => { state.phase = "summary"; render(); };
+
+    const fs = document.getElementById("finish-summary");
+    if (fs) fs.onclick = finishSummary;
+
+    const reset = document.getElementById("reset");
+    if (reset) reset.onclick = resetHome;
+  }
+
+  // Initial render
+  const data = loadStreak();
+  state.streak = data.streak;
+  state.history = data.history;
+  render();
+
+  // Service worker for offline-friendly install (optional but improves PWA)
+  if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.register("/sw.js").catch(() => {});
+  }
+  </script>
+</body>
+</html>
